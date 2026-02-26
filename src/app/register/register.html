@@ -1,0 +1,129 @@
+<div style="min-height:100vh;display:flex;justify-content:center;padding:40px 16px;background:#f0f4f8;">
+  <mat-card style="width:100%;max-width:520px;height:fit-content;border-radius:12px;">
+    <mat-card-header>
+      <mat-card-title>📋 Registration Form</mat-card-title>
+      <mat-card-subtitle>Angular Material Demo</mat-card-subtitle>
+    </mat-card-header>
+
+    <div style="padding:12px 16px;">
+      <p style="font-size:0.85rem;color:#666;margin-bottom:6px;">Form Completion: {{ formProgress }}%</p>
+      <mat-progress-bar mode="determinate" [value]="formProgress"></mat-progress-bar>
+    </div>
+
+    <mat-card-content style="padding:16px;">
+      <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+
+        <mat-form-field appearance="outline" style="width:100%">
+          <mat-label>Username</mat-label>
+          <input matInput formControlName="username" placeholder="Enter username" />
+          <mat-icon matSuffix matTooltip="3–20 characters">person</mat-icon>
+          @if (registrationForm.get('username')?.hasError('required') && registrationForm.get('username')?.touched) {
+            <mat-error>Username is required</mat-error>
+          }
+          @if (registrationForm.get('username')?.hasError('minlength')) {
+            <mat-error>Min 3 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" style="width:100%">
+          <mat-label>Email</mat-label>
+          <input matInput formControlName="email" type="email" />
+          <mat-icon matSuffix>email</mat-icon>
+          @if (registrationForm.get('email')?.hasError('required') && registrationForm.get('email')?.touched) {
+            <mat-error>Email is required</mat-error>
+          }
+          @if (registrationForm.get('email')?.hasError('email')) {
+            <mat-error>Invalid email format</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" style="width:100%">
+          <mat-label>Password</mat-label>
+          <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'" />
+          <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (registrationForm.get('password')?.hasError('required') && registrationForm.get('password')?.touched) {
+            <mat-error>Password is required</mat-error>
+          }
+          @if (registrationForm.get('password')?.hasError('minlength')) {
+            <mat-error>Minimum 8 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" style="width:100%">
+          <mat-label>Gender</mat-label>
+          <mat-select formControlName="gender">
+            @for (g of genderOptions; track g) {
+              <mat-option [value]="g">{{ g }}</mat-option>
+            }
+          </mat-select>
+          @if (registrationForm.get('gender')?.hasError('required') && registrationForm.get('gender')?.touched) {
+            <mat-error>Gender is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" style="width:100%">
+          <mat-label>Date of Birth</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="birthDate" />
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          @if (registrationForm.get('birthDate')?.hasError('underage')) {
+            <mat-error>Must be at least 18 years old</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" style="width:100%">
+          <mat-label>Address</mat-label>
+          <input matInput formControlName="address" />
+          <mat-icon matSuffix>home</mat-icon>
+        </mat-form-field>
+
+        <mat-divider style="margin:12px 0"></mat-divider>
+
+        <!-- EXTRA: Chips -->
+        <div style="margin-bottom:16px">
+          <p style="font-size:0.9rem;font-weight:500;margin-bottom:8px">Select Your Skills:</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            @for (skill of skillOptions; track skill) {
+              <button mat-stroked-button type="button"
+                (click)="addSkill(skill)"
+                [disabled]="selectedSkills.includes(skill)"
+                style="height:32px;font-size:0.8rem">
+                {{ skill }}
+              </button>
+            }
+          </div>
+          <mat-chip-set>
+            @for (skill of selectedSkills; track skill) {
+              <mat-chip (removed)="removeSkill(skill)" color="primary" highlighted>
+                {{ skill }}
+                <button matChipRemove><mat-icon>cancel</mat-icon></button>
+              </mat-chip>
+            }
+          </mat-chip-set>
+        </div>
+
+        <mat-divider style="margin:12px 0"></mat-divider>
+
+        <!-- EXTRA: Slider -->
+        <div style="margin-bottom:16px">
+          <p style="font-size:0.9rem;font-weight:500">Angular Skill Level: {{ registrationForm.get('angularSkillLevel')?.value }}</p>
+          <mat-slider min="1" max="10" step="1" showTickMarks discrete style="width:100%">
+            <input matSliderThumb formControlName="angularSkillLevel" />
+          </mat-slider>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button mat-raised-button color="primary" type="submit" [disabled]="registrationForm.invalid">
+            <mat-icon>send</mat-icon> Submit
+          </button>
+          <button mat-stroked-button type="button" (click)="registrationForm.reset(); selectedSkills=[]">
+            <mat-icon>refresh</mat-icon> Reset
+          </button>
+        </div>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
